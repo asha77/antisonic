@@ -4,14 +4,14 @@ import regparsers
 
 
 def get_dev_style_from_model(model):
-    new_link_style = "endArrow=classic;fillColor=#f8cecc;strokeColor=#FF3399;dashed=1;edgeStyle=entityRelationEdgeStyle;startArrow=diamondThin;startFill=1;endFill=0;strokeWidth=5;"
-    building_style = "shape=mxgraph.cisco.buildings.generic_building;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
+    new_link_style = "endArrow=classic;fillColor=#f8cecc;strokeColor=#FF3399;dashed=1;edgeStyle=entityRelationEdgeStyle;startArrow=diamondThin;startFill=1;endFill=0;strokeWidth=5;"  # noqa: F841
+    building_style = "shape=mxgraph.cisco.buildings.generic_building;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"  # noqa: F841
     router_style = "shape=mxgraph.cisco.routers.atm_router;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
     l2_switch_style = "shape=mxgraph.cisco.switches.workgroup_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
-    l2_huawei_switch_style = "shape=mxgraph.cisco.switches.workgroup_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#CC6600;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
+    l2_huawei_switch_style = "shape=mxgraph.cisco.switches.workgroup_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#CC6600;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"  # noqa: F841
 
     l3_switch_style = "shape=mxgraph.cisco.switches.layer_3_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
-    l3_huawei_switch_style = "shape=mxgraph.cisco.switches.layer_3_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#CC6600;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
+    l3_huawei_switch_style = "shape=mxgraph.cisco.switches.layer_3_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#CC6600;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"  # noqa: F841
 
     nexus_switch_style = "shape=mxgraph.cisco.switches.server_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#036897;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
     ind_switch_style = "shape=mxgraph.cisco.switches.workgroup_switch;sketch=0;html=1;pointerEvents=1;dashed=0;fillColor=#006600;strokeColor=#ffffff;strokeWidth=2;verticalLabelPosition=bottom;verticalAlign=top;align=center;outlineConnect=0;"
@@ -74,7 +74,7 @@ def get_link_style_from_model(ints):
         return new_link_style
 
 
-# def trunking_analisys():
+# def trunking_analysis():
 #     # structure of interfaces
 #     # dev_id, [
 #     # INTERFACE [0], DESCRIPTION [1], IP_ADDRESS [2], NETMASK [3], ACCESS_VLAN_ID [4]
@@ -110,7 +110,7 @@ def create_diagram(devices):
 
     for device in devices:
         if filter_devices(regparsers.get_only_name(device['hostname'], device['domain_name'])):
-            lbtext = regparsers.get_only_name(device['hostname'], device['domain_name']) + "&lt;div&gt;" + device[
+            label_text = regparsers.get_only_name(device['hostname'], device['domain_name']) + "&lt;div&gt;" + device[
                 'model'] + "&lt;div&gt;" + device['mgmt_ipv4_from_filename']
             if device['domain_name'] == "Not set":
                 dev_id = device['hostname']
@@ -118,7 +118,7 @@ def create_diagram(devices):
                 dev_id = device['hostname'] + "." + device['domain_name']
 
             style = get_dev_style_from_model(device['model'])
-            diagram.add_node(id=dev_id, label=lbtext,
+            diagram.add_node(id=dev_id, label=label_text,
                          style=style[0],
                          width=(style[1]),
                          height=(style[2]),
@@ -134,13 +134,13 @@ def create_diagram(devices):
                 'domain_name'])) and filter_devices(
                     regparsers.get_only_name(cdp_neighbour['remote_id'], device['domain_name'])):
 
-                linkstyle = get_link_style_from_model(
+                link_style = get_link_style_from_model(
                     cdp_neighbour['local_interface'])  # ToDo: provide actual data info on links
 
                 diagram.add_link(cdp_neighbour['local_id'], cdp_neighbour['remote_id'],
                              src_label=shorten_ifname(cdp_neighbour['local_interface']),
                              trgt_label=shorten_ifname(cdp_neighbour['remote_interface']),
-                             style=linkstyle,
+                             style=link_style,
                              data={"speed": "1G", "media": "10G-LR"})
             else:
                 print("skipped: " + cdp_neighbour['local_id'] + " - " + cdp_neighbour['remote_id'])
@@ -149,9 +149,5 @@ def create_diagram(devices):
     diagram.dump_file(filename="network_graph.drawio", folder="./output/")
 
 
-def filter_devices(devname):
-    if "wap" in devname or "AP-" in devname or "esxi" in devname or "AVX" in devname:
-#    if "wap" in devname or "AP-" in devname or "esxi" in devname or "AVX" in devname or ":" in devname or "tc-jet-lab-srv" in devname:
-        return False
-    else:
-        return True
+def filter_devices(device_name):
+    return not ("wap" in device_name or "AP-" in device_name or "esxi" in device_name or "AVX" in device_name)
