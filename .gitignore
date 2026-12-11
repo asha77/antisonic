@@ -10,3 +10,4 @@ ytc*
 fabric.topology
 fabric.topology.*
 .vscode/launch.json
+.vscode/settings.json
